@@ -1,0 +1,535 @@
+/*
+ * Motiv „Pivní baroni“ pro n01darts.com – verze „Noční směna“
+ *
+ * Jeden soubor pro všechno:
+ *   1) počítadlo n01 for Web  – hráč si ho nastaví v Options → Theme → Custom CSS
+ *   2) liga / turnaj          – správce ho nastaví jako vlastní motiv (custom)
+ *                               a pokryje portál, sezóny, tabulky, pavouka,
+ *                               přihlášky, statistiky i obrazovku zápasu.
+ *
+ * Soubor PB.png (logo) musí ležet ve stejné složce jako tento CSS soubor.
+ * Barvy se mění v bloku „Paleta“ níže.
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap");
+
+/* =====================================================================
+   Paleta
+   ===================================================================== */
+:root {
+	--pb-noc:            #0a1020;  /* pozadí stránky */
+	--pb-plocha:         #111a2e;  /* tabulky, panely */
+	--pb-plocha-2:       #17223a;  /* sudé řádky, hlavičky tabulek */
+	--pb-hover:          #1f2d4b;
+	--pb-active:         #283a5f;
+	--pb-linka:          #2c3d5e;  /* čáry a okraje */
+	--pb-lista:          #0d1630;  /* horní a spodní lišta */
+
+	--pb-text:           #eef2f8;
+	--pb-text-tlumeny:   #9fb0c8;
+
+	--pb-limetka:        #c6d63a;  /* knír z loga – hráč na tahu, výběr */
+	--pb-limetka-text:   #0a1020;
+	--pb-cervena:        #e3202c;  /* vlaječka – upozornění, posledních 3 kol */
+	--pb-cervena-svetla: #ff6b73;
+	--pb-modra:          #2f6fe0;  /* vlaječka – zápasy, odkazy */
+	--pb-bila:           #ffffff;
+
+	/* Logo jako vodoznak: čím vyšší číslo, tím víc logo zmizí (0 až 1) */
+	--pb-ztlumeni-loga:  0.86;
+
+	--pb-pismo-cisla:    "Oswald", "Arial Narrow", Arial, sans-serif;
+
+	/* Trikolórový proužek pod hlavičkou */
+	--pb-trikolora: linear-gradient(90deg,
+		var(--pb-bila) 0 33.3%,
+		var(--pb-cervena) 33.3% 66.6%,
+		var(--pb-modra) 66.6% 100%);
+}
+
+/* =====================================================================
+   Liga / turnaj – proměnné, které používají stránky n01
+   ===================================================================== */
+body {
+	--back-color: var(--pb-noc);
+	--text-color: var(--pb-text);
+	--line-color: rgba(238, 242, 248, 0.35);
+	--line-opacity: 0.35;
+
+	--surface-color: var(--pb-plocha);
+	--surface-text: var(--pb-text);
+	--subtle-color: var(--pb-plocha-2);
+	--hover-color: var(--pb-hover);
+	--active-color: var(--pb-active);
+	--border-color: var(--pb-linka);
+	--none-color: var(--pb-hover);
+	--muted-color: var(--pb-text-tlumeny);
+	--faint-color: var(--pb-text-tlumeny);
+	--dim-color: rgba(255, 255, 255, 0.3);
+	--guide-color: rgba(255, 255, 255, 0.3);
+	--pale-color: #6b7a94;
+	--subtle-strong-color: var(--pb-plocha-2);
+	--overlay-hover-color: rgba(255, 255, 255, 0.15);
+	--overlay-active-color: rgba(255, 255, 255, 0.3);
+	--veil-color: rgba(10, 16, 32, 0.92);
+	--info-focus-color: rgba(47, 111, 224, 0.3);
+
+	--accent-color: var(--pb-cervena);
+	--accent-hover-color: rgba(227, 32, 44, 0.75);
+	--accent-active-color: rgba(227, 32, 44, 0.5);
+	--info-color: var(--pb-modra);
+	--info-hover-color: rgba(47, 111, 224, 0.75);
+	--info-active-color: rgba(47, 111, 224, 0.5);
+	--select-color: var(--pb-modra);
+	--select-bg-color: rgba(198, 214, 58, 0.22);
+	--select-hover-color: rgba(47, 111, 224, 0.3);
+
+	--match-color: var(--pb-modra);
+	--match-hover-color: #4a85ec;
+	--match-active-color: #6b9cf2;
+	--wait-color: #6e1820;
+	--wait-hover-color: #8f1f2a;
+	--wait-active-color: #b52632;
+	--join-color: #6e1820;
+	--join-hover-color: #8f1f2a;
+	--join-active-color: #b52632;
+	--in-game-color: #6e1820;
+	--in-game-focus-color: #8f1f2a;
+	--in-game-select-color: #b52632;
+	--selected-color: #24407a;
+	--panel-border-color: var(--pb-linka);
+	--win-color: rgba(198, 214, 58, 0.22);
+
+	--tab1-color: #1a2c52;
+	--tab2-color: #4a1a22;
+	--tab3-color: #34401a;
+	--tab4-color: #2a3346;
+	--tab1-sel-color: #24407a;
+	--tab2-sel-color: #6e2430;
+	--tab3-sel-color: #4b5c22;
+	--tab4-sel-color: #3a4760;
+
+	--button-text-color: var(--pb-text);
+	--sort-color: var(--pb-hover);
+	--sort-hover-color: var(--pb-active);
+
+	--header-color: var(--pb-lista);
+
+	background-color: var(--back-color);
+	color: var(--text-color);
+}
+
+/* Logo jako vodoznak na pozadí ligových stránek (na počítadle ne) */
+body:not(:has(#score_table)) {
+	background-image:
+		linear-gradient(rgba(10, 16, 32, var(--pb-ztlumeni-loga)), rgba(10, 16, 32, var(--pb-ztlumeni-loga))),
+		url("PB.png");
+	background-repeat: no-repeat, no-repeat;
+	background-size: 100% 100%, auto 60vh;
+	background-position: 0 0, right 4vw bottom 4vh;
+	background-attachment: fixed, fixed;
+}
+
+/* --- Hlavička (liga i počítadlo) --- */
+#header {
+	background-color: var(--pb-lista) !important;
+	color: var(--pb-text);
+	border-bottom: 0.6vmin solid transparent;
+	border-image: var(--pb-trikolora) 1;
+}
+#header_title {
+	font-family: var(--pb-pismo-cisla);
+	font-weight: 600;
+	letter-spacing: 0.03em;
+}
+/* Malé logo vedle názvu ligy */
+#header_title::before {
+	content: "";
+	display: inline-block;
+	width: 1.5em;
+	height: 1.5em;
+	margin-right: 0.4em;
+	vertical-align: middle;
+	background: url("PB.png") center / contain no-repeat;
+}
+#header .button {
+	background-color: transparent;
+	color: var(--pb-text);
+	border-color: var(--pb-limetka) !important;
+}
+#header .button:hover {
+	background-color: var(--pb-limetka);
+	color: var(--pb-limetka-text);
+}
+
+#announce {
+	background-color: #6e1820;
+	color: #ffe3e5;
+}
+#n_msg {
+	background-color: #34401a;
+	color: #f3f8c8;
+}
+#n_msg a,
+.details a,
+#details a {
+	color: #8fb8ff;
+}
+#announce img {
+	-webkit-filter: invert(1);
+	filter: invert(1);
+}
+
+.details,
+#details,
+.g_button {
+	background-color: var(--subtle-color);
+	color: var(--surface-text);
+}
+.g_button:hover { background-color: var(--hover-color); }
+.g_button:active { background-color: var(--active-color); }
+
+input[type="text"], input[type="password"], input[type="number"], input[type="search"],
+input[type="email"], input[type="tel"], input[type="datetime-local"], textarea, select {
+	background-color: var(--surface-color);
+	color: var(--surface-text);
+	border: 1px solid var(--border-color);
+}
+option {
+	background-color: var(--surface-color);
+	color: var(--surface-text);
+}
+::placeholder { color: var(--muted-color); }
+
+/* --- Tabulky (žebříček, statistiky, výsledky) --- */
+.tablesorter-default {
+	background-color: var(--surface-color);
+	color: var(--surface-text);
+}
+.tablesorter-default th,
+.tablesorter-default thead td,
+.tablesorter-default tfoot th,
+.tablesorter-default tfoot td {
+	background-color: var(--pb-lista);
+	color: var(--pb-limetka);
+	font-family: var(--pb-pismo-cisla);
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	border-bottom: var(--pb-limetka) 2px solid;
+}
+.tablesorter-default td {
+	background-color: var(--surface-color);
+	color: var(--surface-text);
+	border-bottom: var(--border-color) 1px solid;
+}
+.tablesorter-default tr.odd > td { background-color: var(--surface-color); }
+.tablesorter-default tr.even > td { background-color: var(--subtle-color); }
+.tablesorter-default > caption { background-color: var(--surface-color); }
+.tablesorter-default tbody > tr:hover > td,
+.tablesorter-default tbody > tr.hover > td {
+	background-color: var(--hover-color);
+	color: var(--surface-text);
+}
+
+/* Tabulka skupiny („každý s každým“) */
+.rr_table tr:first-child > th, .rr_table tr:first-child > td { border-top: 0; }
+.rr_table tr:last-child > th, .rr_table tr:last-child > td { border-bottom: 0; }
+.rr_table tr > th:first-child, .rr_table tr > td:first-child { border-left: 0; }
+.rr_table tr > th:last-child, .rr_table tr > td:last-child { border-right: 0; }
+.rr_available::after {
+	box-shadow: 0 0 10px 4px rgba(198, 214, 58, 0.55);
+}
+
+/* Při tisku ponechat celou mřížku */
+@media print {
+	body { background-image: none !important; }
+	.rr_table tr:first-child > th, .rr_table tr:first-child > td { border-top: 1px solid #808080; }
+	.rr_table tr:last-child > th, .rr_table tr:last-child > td { border-bottom: 1px solid #808080; }
+	.rr_table tr > th:first-child, .rr_table tr > td:first-child { border-left: 1px solid #808080; }
+	.rr_table tr > th:last-child, .rr_table tr > td:last-child { border-right: 1px solid #808080; }
+}
+
+/* Posuvníky ligových stránek */
+body:not(.score_body):not(.stats_body)::-webkit-scrollbar,
+#lg_match_container::-webkit-scrollbar,
+#od_match_container::-webkit-scrollbar,
+#el_container::-webkit-scrollbar,
+#tm_match_container::-webkit-scrollbar,
+#detail_container::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+body:not(.score_body):not(.stats_body)::-webkit-scrollbar-thumb,
+#lg_match_container::-webkit-scrollbar-thumb,
+#od_match_container::-webkit-scrollbar-thumb,
+#el_container::-webkit-scrollbar-thumb,
+#tm_match_container::-webkit-scrollbar-thumb,
+#detail_container::-webkit-scrollbar-thumb {
+	border-radius: 10px;
+}
+
+/* =====================================================================
+   Obrazovka zápasu 501 (počítadlo i ligový zápas)
+   ===================================================================== */
+
+/* Viditelná plocha mezi lištami: noční modrá s logem jako vodoznakem */
+#article:has(#score_table) {
+	background-color: var(--pb-noc);
+	background-image:
+		linear-gradient(rgba(10, 16, 32, var(--pb-ztlumeni-loga)), rgba(10, 16, 32, var(--pb-ztlumeni-loga))),
+		url("PB.png");
+	background-repeat: no-repeat, no-repeat;
+	background-size: 100% 100%, contain;
+	background-position: 0 0, center center;
+}
+#article:has(#score_table) .score_table {
+	background: transparent !important;
+}
+
+#legs {
+	font-family: var(--pb-pismo-cisla);
+	font-weight: 700;
+	color: var(--pb-limetka);
+}
+#p1_name, #p2_name {
+	font-weight: bold;
+}
+#header.input_left {
+	background-color: #1f4a2a !important;  /* režim „zadávám zbývající skóre“ */
+}
+
+.score_table {
+	background-color: var(--pb-plocha);
+}
+.score_table th {
+	background-color: var(--pb-lista);
+	color: var(--pb-text-tlumeny);
+	border: 0;
+	border-bottom: 0.4vmin solid var(--pb-linka);
+}
+.score_table td {
+	border: 0;
+	border-bottom: 0.15vmin solid rgba(238, 242, 248, 0.06);
+}
+.score_none,
+.score_input,
+.score_left,
+.p1left, .p2left {
+	background-color: transparent;
+	color: var(--pb-text);
+}
+.score_table td.score_input,
+.score_table td.score_left,
+.p1left, .p2left {
+	font-family: var(--pb-pismo-cisla);
+	font-weight: 500;
+}
+.p1left, .p2left {
+	border-left: 0.2vmin solid var(--pb-linka) !important;
+}
+.score_round {
+	background-color: rgba(13, 22, 48, 0.55);
+	color: var(--pb-text-tlumeny);
+	font-family: var(--pb-pismo-cisla);
+	border-left: 0.3vmin solid var(--pb-linka) !important;
+	border-right: 0.3vmin solid var(--pb-linka) !important;
+}
+.score_round.last3 {
+	color: var(--pb-cervena-svetla);
+}
+.input_text_score {
+	color: var(--pb-limetka-text);
+	font-family: var(--pb-pismo-cisla);
+}
+.input_area,
+.score_focus {
+	background-color: var(--pb-limetka);
+	color: var(--pb-limetka-text);
+}
+.error_area {
+	background-color: var(--pb-cervena);
+	color: var(--pb-bila);
+}
+
+/* Spodní část: velké zbývající skóre */
+#footer,
+#right_area {
+	background-color: var(--pb-lista);
+	color: var(--pb-text);
+	border-top: 0;
+}
+#left_table {
+	background-color: var(--pb-lista);
+}
+.score_left_big div {
+	font-family: var(--pb-pismo-cisla);
+	font-weight: 600;
+	color: var(--pb-text);
+	background-color: transparent;
+}
+/* Hráč na tahu: limetková cedule */
+.focus_frame {
+	background-color: transparent;
+}
+.focus_frame div {
+	background-color: var(--pb-limetka);
+	color: var(--pb-limetka-text);
+	border-radius: 1.5vmin;
+}
+#popup_webcam .score_left_big div {
+	background-color: var(--pb-plocha);
+	color: var(--pb-text);
+}
+
+/* Menu a klávesnice */
+#menu_table td {
+	background-color: var(--pb-lista);
+	color: var(--pb-text);
+}
+#key_table td,
+#keyfunc_table td {
+	background-color: var(--pb-plocha);
+	color: var(--pb-text);
+	border: 0.2vmin solid var(--pb-linka);
+	font-family: var(--pb-pismo-cisla);
+}
+#menu_table td:active,
+#key_table td:active,
+#keyfunc_table td:active,
+.key_active {
+	background-color: var(--pb-limetka) !important;
+	color: var(--pb-limetka-text);
+}
+#menu_table #menu_finish_disable {
+	color: rgba(238, 242, 248, 0.3);
+}
+#menu_table #menu_finish_disable:active {
+	background-color: var(--pb-lista);
+}
+
+/* Vyskakovací menu a dialogy */
+.menu_ul,
+.message_table {
+	background-color: var(--pb-plocha-2);
+	color: var(--pb-text);
+}
+.menu_ul li {
+	color: var(--pb-text);
+	border-top-color: var(--pb-linka);
+}
+.menu_ul li:active,
+.menu_ul li:first-child:active,
+.menu_ul li:last-child:active {
+	background-color: var(--pb-limetka);
+	color: var(--pb-limetka-text);
+}
+.msg_button {
+	background-color: var(--pb-plocha-2);
+	color: var(--pb-text);
+	border-color: var(--pb-limetka);
+}
+.msg_button:not(.disabled):active {
+	background-color: var(--pb-limetka);
+	color: var(--pb-limetka-text);
+}
+
+#localVideoWrapper, #remoteVideoWrapper {
+	background-color: var(--pb-plocha);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+	background: var(--pb-noc);
+}
+::-webkit-scrollbar-thumb {
+	background: var(--pb-active);
+}
+
+/* =====================================================================
+   Obrazovka zápasu Cricket (ligový zápas)
+   ===================================================================== */
+:root { --mark-color: #ffffff; }
+#round_info {
+	background-color: var(--pb-lista);
+	color: var(--pb-text);
+	border-bottom: 1px solid var(--pb-linka);
+}
+#cricket_table,
+.col_state,
+.col_turn,
+#score_big_table {
+	background-color: var(--pb-plocha);
+}
+.col_btn,
+.col_num {
+	background-color: var(--pb-plocha-2);
+	color: var(--pb-text-tlumeny);
+}
+.col_btn_double { border-left: 1px solid var(--pb-linka); }
+.col_btn_triple, .col_btn_next { border-right: 1px solid var(--pb-linka); }
+.turn_active { color: var(--pb-limetka); }
+.col_state.removable { --mark-color: var(--pb-limetka); }
+.undo_mode .col_state.removable { --mark-color: var(--pb-cervena-svetla); }
+.undo_mode .turn_active { color: var(--pb-cervena-svetla); }
+.col_turn.side_active,
+.col_state.side_active {
+	background-color: var(--pb-hover);
+}
+.score_big_cell {
+	background-color: var(--pb-plocha);
+	color: var(--pb-text-tlumeny);
+	font-family: var(--pb-pismo-cisla);
+}
+.score_big_cell.score_focus {
+	background-color: var(--pb-plocha);
+	color: var(--pb-bila);
+	box-shadow: inset 0 0 0 1.4vmin var(--pb-limetka);
+}
+#mark_bubble,
+.mark_opt {
+	background-color: var(--pb-plocha-2);
+}
+.mark_bubble_arrow { border-top-color: var(--pb-plocha-2); }
+#mark_bubble.below .mark_bubble_arrow { border-bottom-color: var(--pb-plocha-2); }
+
+/* =====================================================================
+   Výsledkové a statistické stránky zápasu
+   ===================================================================== */
+.score_body,
+.stats_body {
+	background-color: var(--pb-noc);
+	color: var(--pb-text);
+}
+.score_body .title, .stats_body .title,
+.score_body .name_table a, .stats_body .name_table a,
+.score_body .stats_table td.center, .stats_body .stats_table td.center {
+	color: var(--pb-text);
+}
+.score_body .score_table, .stats_body .score_table {
+	background-color: var(--pb-plocha);
+}
+.score_body .score_table th, .stats_body .score_table th,
+.score_body .score_none, .stats_body .score_none,
+.score_body .score_round, .stats_body .score_round {
+	background-color: var(--pb-plocha-2);
+}
+.score_body .cricket .win, .stats_body .cricket .win { color: var(--pb-limetka); }
+.score_body .cricket .lose, .stats_body .cricket .lose { color: #7f8ba0; }
+
+/* =====================================================================
+   LIVE přenos (vložené skóre)
+   ===================================================================== */
+#score_view_inset_body .name {
+	background-color: var(--pb-plocha);
+	color: var(--pb-text);
+	border-right: solid 1px var(--pb-linka);
+}
+#score_view_inset_body .sets,
+#score_view_inset_body .legs,
+#score_view_inset_body .left {
+	background-color: var(--pb-modra);
+}
+#score_view_inset_body .first,
+#score_view_inset_body #current {
+	background-color: var(--pb-cervena);
+}
