@@ -91,9 +91,9 @@ tr.volno td { opacity: .6; }
 .zprava { padding: 1em; font-size: 1.1em; }
 .chyba { color: var(--cervena); }
 #poradi td.r { width: 2em; text-align: right; color: var(--zluta); }
-/* logo Pivních baronů nakreslené křídou jako vodoznak za tabulkou pořadí (stejně jako v motivu pro n01).
+/* logo Pivních baronů nakreslené křídou jako vodoznak za tabulkou pořadí a za pavouky (stejně jako v motivu pro n01).
    PB-krida.svg = PB.png vložené do SVG s křídovým filtrem. Oba soubory musí ležet ve stejné složce jako rozpis.html. */
-#poradi-panel {
+#poradi-panel, #pavouk-panel {
   /* první vrstva logo ztlumí, aby jména šla dobře číst (0 = logo naplno, 1 = logo není vidět) */
   background-image: linear-gradient(rgba(22,22,22,.62), rgba(22,22,22,.62)), url("PB-krida.svg");
   background-repeat: no-repeat; background-position: center; background-size: 100% 100%, contain; background-origin: border-box, content-box;
@@ -162,12 +162,19 @@ body.rezim-tablet td.otevrit a { font-size: 1.5em; }
 body.n01-otevreno { overflow: hidden; }
 /* ---- režim plátno: projekce na celou obrazovku ---- */
 /* velikost písma dopočítá skript tak, aby se celá stránka vešla na obrazovku bez posouvání */
-body.rezim-platno { font-size: 20px; cursor: none; overflow: hidden; }
-body.rezim-platno main { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); padding: .6em 1em .6em; gap: 1em; align-items: start; }
+/* stránka přesně na výšku obrazovky, všechny panely stejně vysoké (až dolů) */
+body.rezim-platno { font-size: 20px; cursor: none; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+body.rezim-platno main { flex: 1 1 auto; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); padding: .6em 1em .6em; gap: 1em; align-items: stretch; }
 body.rezim-platno main.bez-tabulky { grid-template-columns: 1fr; }
-/* plátno ve vyřazovací fázi: vlevo rozpis, uprostřed pavouci, vpravo pořadí ze švýcaru */
-body.rezim-platno main.s-pavouky { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-body.rezim-platno main.s-pavouky.tri-sloupce { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .72fr); }
+/* plátno ve vyřazovací fázi: vlevo rozpis, uprostřed (největší) pavouci, vpravo pořadí po základní části */
+body.rezim-platno main.s-pavouky { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); }
+body.rezim-platno main.s-pavouky.tri-sloupce { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, .72fr); }
+/* pavouci vyplní celou výšku panelu (větší pavouk dostane víc místa) a mají větší písmo */
+body.rezim-platno #pavouk-panel:not([hidden]) { display: flex; flex-direction: column; }
+body.rezim-platno .pavouk { flex: 1 1 0; }
+body.rezim-platno #pavouk-panel h2 { font-size: 1.5em; }
+body.rezim-platno .kolo-telo { font-size: .95em; }
+body.rezim-platno .kolo-nazev { font-size: .85em; }
 body.rezim-platno main.s-pavouky #pavouk-panel { order: 2; }
 body.rezim-platno main.s-pavouky #poradi-panel { order: 3; }
 body.rezim-platno #pavouk-panel { grid-column: auto; }
@@ -178,7 +185,7 @@ body.rezim-platno #volba-tercu, body.rezim-platno #odkaz, body.rezim-platno .leg
 body.rezim-platno td { padding: .28em .4em; }
 @media print {
   body { background: #fff; color: #000; text-shadow: none; font-size: 11pt; }
-  header, section.panel, #poradi-panel { border-color: #000; background: none; }
+  header, section.panel, #poradi-panel, #pavouk-panel { border-color: #000; background: none; }
   header .info a, .legenda, #volba-tercu, td.otevrit { display: none; }
   h2, th, summary, #poradi td.r, td.terc { color: #000; }
   td, th { border-color: #999; }
@@ -633,7 +640,8 @@ body.rezim-platno td { padding: .28em .4em; }
       return `<div class="kolo"><div class="kolo-nazev">${esc(nazevKola(kolo.length * 2, i))}${lg ? `<span class="legy">${esc(lg)}</span>` : ""}</div><div class="kolo-telo">${kolo.map(z => slotHtml(z, jm)).join("")}</div></div>`;
     }).join("");
     const vitez = `<div class="kolo vitez"><div class="kolo-nazev">Vítěz<span class="legy">&nbsp;</span></div><div class="kolo-telo"><div class="slot"><div class="zap pohar">🏆 ${p.vitez ? esc(jm(p.vitez)) : ""}</div></div></div></div>`;
-    return `<h2>${esc(p.nazev)}</h2><div class="pavouk">${sloupce}${vitez}</div>`;
+    // flex-grow = počet zápasů v 1. kole -> na plátně dostane Top 16 dvakrát víc výšky než Top 8
+    return `<h2>${esc(p.nazev)}</h2><div class="pavouk" style="flex-grow:${p.mrizka[0].length}">${sloupce}${vitez}</div>`;
   }
   function vykresliPavouky(M, jm) {
     const panel = $("pavouk-panel");
@@ -650,6 +658,9 @@ body.rezim-platno td { padding: .28em .4em; }
       else if (!sPoradim) $("main").classList.add("bez-tabulky");
     }
     panel.innerHTML = ukaz ? pv.map(p => pavoukHtml(p, jm)).join("") : "";
+    // po nasazení pavouků je pořadí ze švýcaru konečné
+    const nadpis = document.querySelector("#poradi-panel h2");
+    if (nadpis) nadpis.textContent = M.koBezi ? "Pořadí po základní části" : "Průběžné pořadí";
   }
 
   function prekresli() {
