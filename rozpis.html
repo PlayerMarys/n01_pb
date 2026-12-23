@@ -17,21 +17,25 @@
     ?rezim=terc     -> tablet u jednoho terče: vybere se číslo terče, ukazuje jen jeho zápasy
                        (&terc=3 vybere terč rovnou)
     ?rezim=tablet   -> všechny zápasy, velké řádky, klepnutím se otevře zápas v n01, bez pořadí
-    ?rezim=platno   -> projekce: větší písmo, bez odkazů a tlačítek, dlouhé seznamy se samy posouvají
+    ?rezim=platno   -> projekce: větší písmo, bez odkazů a tlačítek, písmo se samo zvětší/zmenší tak, aby bylo vidět vše najednou
   Volitelně:
     &terce=6    -> počet terčů (MUSÍ být stejný na všech zařízeních – podle něj se zápasy dělí na terče)
     &vse=1      -> všechna kola rozbalená
     &tabulka=0  -> bez průběžného pořadí
+    &okno=0     -> zápas otevřít v samostatné záložce (jinak se n01 otevře přes celou obrazovku uvnitř rozpisu
+                   a po skončení zápasu a „Odejít“ se samo zavře; tablet se musí jednou přihlásit do turnaje
+                   přímo v tomto okně)
   Rozdělení na terče: zápasy aktuálního kola (a vyřazovací fáze) se v pořadí z n01 rozdají
   dokola na terče 1, 2, … N. Každé zařízení to spočítá stejně, takže sedí tablety i plátno.
   Tisk: Ctrl+P (vytiskne se černobíle, bez pozadí).
 -->
 <style>
-@font-face { font-family: "PB Krida"; src: url("https://n01darts.com/n01/css/erasdust.ttf") format("truetype"); font-display: swap; }
+/* Kalam = křídové písmo s plnou češtinou (původní erasdust z n01 nemá č, ř, ě – na iPadu se rozpadaly) */
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap");
 :root {
   --krida: #f4f4ef; --zluta: #f6e27f; --cervena: #f4978e; --modra: #9fc9f2; --zelena: #c3e39a;
   --plocha: rgba(18,18,18,.55); --linka: rgba(244,244,239,.35);
-  --pismo: "PB Krida", "Comic Sans MS", cursive;
+  --pismo: "Kalam", "Comic Sans MS", cursive;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -85,6 +89,12 @@ tr.volno td { opacity: .6; }
 .zprava { padding: 1em; font-size: 1.1em; }
 .chyba { color: var(--cervena); }
 #poradi td.r { width: 2em; text-align: right; color: var(--zluta); }
+/* logo Pivních baronů nakreslené křídou jako vodoznak za tabulkou pořadí (stejně jako v motivu pro n01) */
+#poradi-panel {
+  /* první vrstva logo ztlumí, aby jména šla dobře číst */
+  background-image: linear-gradient(rgba(22,22,22,.62), rgba(22,22,22,.62)), url("https://playermarys.github.io/n01_pb/PB-krida.svg");
+  background-repeat: no-repeat; background-position: center; background-size: 100% 100%, contain; background-origin: border-box, content-box;
+}
 /* ---- režim tablet: velké řádky na klepnutí ---- */
 body.rezim-tablet, body.rezim-terc { font-size: clamp(17px, 2.6vw, 28px); }
 body.rezim-tablet td { padding: .75em .4em; }
@@ -110,15 +120,26 @@ body.rezim-tablet td.otevrit a { font-size: 1.5em; }
 .karta .skore { font-size: 2.2em; color: var(--modra); }
 .velke-tlacitko { display: inline-block; margin-top: .5em; font-size: 1.4em; padding: .45em 1.4em; border-radius: 12px; text-decoration: none; color: #1d1d1d; background: var(--zluta); text-shadow: none; }
 .karta.hraje .velke-tlacitko { background: var(--modra); }
+/* ---- n01 otevřené uvnitř rozpisu (přes celou obrazovku) ---- */
+#n01-okno { position: fixed; inset: 0; z-index: 1000; background: #111; display: none; }
+#n01-okno.otevreno { display: block; }
+#n01-okno iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111; }
+#n01-zavrit { position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 2; font: inherit; font-size: 15px; line-height: 1.2;
+  color: #1d1d1d; background: rgba(246,226,127,.8); border: 0; border-radius: 0 10px 10px 0; padding: .7em .45em; cursor: pointer; writing-mode: vertical-rl; text-shadow: none; }
+body.n01-otevreno { overflow: hidden; }
 /* ---- režim plátno: projekce na celou obrazovku ---- */
-body.rezim-platno { font-size: clamp(16px, 1.75vw, 40px); cursor: none; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-body.rezim-platno main { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); padding-bottom: 1em; }
-body.rezim-platno section.panel { overflow: hidden; min-height: 0; }
+/* velikost písma dopočítá skript tak, aby se celá stránka vešla na obrazovku bez posouvání */
+body.rezim-platno { font-size: 20px; cursor: none; overflow: hidden; }
+body.rezim-platno main { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); padding: .6em 1em .6em; gap: 1em; align-items: start; }
+body.rezim-platno main.bez-tabulky { grid-template-columns: 1fr; }
+body.rezim-platno header { padding: .4em 1em; }
+body.rezim-platno section.panel { padding: .4em .8em .6em; }
+body.rezim-platno details { margin-top: .4em; }
 body.rezim-platno #volba-tercu, body.rezim-platno #odkaz, body.rezim-platno .legenda, body.rezim-platno td.otevrit { display: none; }
 body.rezim-platno td { padding: .28em .4em; }
 @media print {
   body { background: #fff; color: #000; text-shadow: none; font-size: 11pt; }
-  header, section.panel { border-color: #000; background: none; }
+  header, section.panel, #poradi-panel { border-color: #000; background: none; }
   header .info a, .legenda, #volba-tercu, td.otevrit { display: none; }
   h2, th, summary, #poradi td.r, td.terc { color: #000; }
   td, th { border-color: #999; }
@@ -142,6 +163,7 @@ body.rezim-platno td { padding: .28em .4em; }
   <section class="panel" id="rozpis"><div class="zprava">Načítám data z n01…</div></section>
   <section class="panel" id="poradi-panel"><h2>Průběžné pořadí</h2><div id="poradi"></div></section>
 </main>
+<div id="n01-okno"><iframe title="n01" allow="fullscreen; screen-wake-lock"></iframe><button id="n01-zavrit" type="button">◀ terč</button></div>
 <script>
 (() => {
   const API = "https://api.n01darts.com/api/v1/";
@@ -175,31 +197,65 @@ body.rezim-platno td { padding: .28em .4em; }
   nastavTerce(pocetTercu);
   if (q.get("terc")) nastavMujTerc(mujTerc);
 
-  // klepnutí: řádek zápasu = otevřít zápas v n01 (vždy ve stejné druhé záložce „n01“); volba terče
+  // ---- n01 uvnitř rozpisu ----
+  // Zápas se otevře přes celou obrazovku přímo v této stránce. Až hráči po zápase dají v n01 „Odejít“,
+  // n01 přejde zpět na stránku turnaje -> rozpis si ověří, že je zápas zapsaný, okno zavře a ukáže další zápas.
+  // &okno=0 = postaru, n01 v samostatné záložce.
+  const vOkne = q.get("okno") !== "0";
+  let otevrenyHref = "", nacteni = 0, posledniM = null;
+  const okno = document.getElementById("n01-okno"), ram = okno.querySelector("iframe");
+  function otevriZapas(href) {
+    if (!vOkne) { window.open(href, "n01"); return; }
+    otevrenyHref = href; nacteni = 0;
+    okno.classList.add("otevreno"); document.body.classList.add("n01-otevreno");
+    ram.src = href;
+  }
+  function zavriZapas() {
+    okno.classList.remove("otevreno"); document.body.classList.remove("n01-otevreno");
+    otevrenyHref = ""; ram.src = "about:blank";
+    obnov();
+  }
+  document.getElementById("n01-zavrit").addEventListener("click", zavriZapas);
+  ram.addEventListener("load", async () => {
+    if (!okno.classList.contains("otevreno")) return;
+    if (++nacteni < 2) return;                     // 1. načtení = stránka turnaje se zápasem
+    const href = otevrenyHref;
+    await obnov();
+    const z = posledniM && posledniM.zapasy.find(x => x.href === href);
+    if (href === otevrenyHref && z && z.stav === "hotovo") zavriZapas();   // zápas je dohraný a zapsaný -> zpět na rozpis
+  });
+
+  // klepnutí: řádek / tlačítko zápasu = otevřít zápas v n01; volba terče
   document.getElementById("rozpis").addEventListener("click", e => {
     const volba = e.target.closest("[data-vyber-terc]");
     if (volba) { nastavMujTerc(+volba.dataset.vyberTerc); prekresli(); return; }
-    if (e.target.closest("a")) return;
+    const a = e.target.closest("a");
+    if (a) { if (a.target === "n01") { e.preventDefault(); otevriZapas(a.href); } return; }
     const tr = e.target.closest("tr.klik");
-    if (tr) window.open(tr.dataset.href, "n01");
+    if (tr) otevriZapas(tr.dataset.href);
   });
+  // po návratu do záložky (např. z n01 v samostatném okně) hned obnovit
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") obnov(); });
 
   if (!sTabulkou) { document.getElementById("poradi-panel").remove(); document.getElementById("main").classList.add("bez-tabulky"); }
 
-  // plátno: panely, které se nevejdou na výšku, se pomalu posouvají dolů a pak skočí nahoru
+  // plátno: najde největší písmo, při kterém se celá stránka vejde na obrazovku (nic se neposouvá)
+  function prizpusobPlatno() {
+    if (rezim !== "platno") return;
+    const de = document.documentElement, b = document.body;
+    de.style.overflow = "hidden";
+    const vejde = () => b.scrollHeight <= innerHeight + 1 && b.scrollWidth <= innerWidth + 1;
+    let lo = 6, hi = Math.max(16, innerHeight / 10);
+    for (let k = 0; k < 16; k++) {
+      const mid = (lo + hi) / 2;
+      b.style.fontSize = mid + "px";
+      if (vejde()) lo = mid; else hi = mid;
+    }
+    b.style.fontSize = Math.floor(lo * 10) / 10 + "px";
+  }
   if (rezim === "platno") {
-    const stav = new Map();
-    setInterval(() => {
-      document.querySelectorAll("section.panel").forEach(p => {
-        const s = stav.get(p) || { pauza: 60 };
-        stav.set(p, s);
-        if (p.scrollHeight <= p.clientHeight + 4) { p.scrollTop = 0; return; }
-        if (s.pauza > 0) { s.pauza--; return; }
-        if (p.scrollTop + p.clientHeight >= p.scrollHeight - 2) { s.pauza = 60; s.nahoru = true; return; }
-        if (s.nahoru) { p.scrollTop = 0; s.nahoru = false; s.pauza = 60; return; }
-        p.scrollTop += 1;
-      });
-    }, 50);
+    addEventListener("resize", prizpusobPlatno);
+    if (document.fonts) document.fonts.ready.then(prizpusobPlatno);
   }
 
   const $ = id => document.getElementById(id);
@@ -346,7 +402,8 @@ body.rezim-platno td { padding: .28em .4em; }
     const N = pocetTercu;
     zapasy.forEach(z => {
       z.terc = z.poradi != null ? (z.poradi % N) + 1 : null;
-      z.stav = z.volno ? "volno" : z.v ? "hotovo" : z.lv ? "hraje" : (z.hratelny && z.a && z.b) ? "ceka" : (z.hratelny ? "budouci" : "");
+      // rozehraný zápas má přednost: n01 zapisuje průběžné legy do výsledků už během hry
+      z.stav = z.volno ? "volno" : z.lv ? "hraje" : z.v ? "hotovo" : (z.hratelny && z.a && z.b) ? "ceka" : (z.hratelny ? "budouci" : "");
     });
     const obsazene = new Set(zapasy.filter(z => z.stav === "hraje" && z.terc).map(z => z.terc));
     for (let t = 1; t <= N; t++) {
@@ -417,7 +474,7 @@ body.rezim-platno td { padding: .28em .4em; }
     const nastupuje = M.zapasy.filter(z => z.stav === "dalsi").length;
     let html = (M.zivych || ceka || nastupuje) ? `<div class="terce-info">Terče: <b>${M.zivych}</b> z ${pocetTercu} obsazeno` +
       (nastupuje ? ` · nastupuje: <b>${nastupuje}</b>` : "") + (ceka ? ` · čeká: <b>${ceka}</b>` : "") + "</div>" : "";
-    const vykr = (arr, vsechnoSbalit) => arr.map(s => sekceHtml(s, jm, !vsechnoSbalit && (s.aktualni && !s.hotovo || s.stavText === "losuje se"))).join("");
+    const vykr = (arr, vsechnoSbalit) => arr.map(s => sekceHtml(s, jm, !vsechnoSbalit && (s.aktualni && (!s.hotovo || rezim === "platno") || s.stavText === "losuje se"))).join("");
     if (koBezi || (ligaHotova && liga.length)) {
       html += vykr(koSekce);
       if (liga.length) {
@@ -484,6 +541,10 @@ body.rezim-platno td { padding: .28em .4em; }
   function vykresliPoradi(M) {
     const poradi = M.poradi;
     const sk = (poradi?.groups || []).filter(g => g.kind === "lg" && g.players.some(p => p.p > 0));
+    if (rezim === "platno") {                                       // na plátně prázdné pořadí nezabírá místo
+      $("poradi-panel").style.display = sk.length ? "" : "none";
+      $("main").classList.toggle("bez-tabulky", !sk.length);
+    }
     if (!sk.length) { $("poradi").innerHTML = '<div class="zprava" style="padding:0">Zatím nikdo nehrál.</div>'; return; }
     const bh = M.swiss && M.s.swiss_bh;
     const pts = sk.some(g => g.players.some(p => p.pts));
@@ -500,6 +561,7 @@ body.rezim-platno td { padding: .28em .4em; }
     const { T, sch, live, poradi } = posledni;
     const M = sestav(T, sch, live);
     M.poradi = poradi;
+    posledniM = M;
     const jm = jmenaZ(T);
     $("nazev").textContent = T.title || "Rozpis zápasů";
     document.title = (rezim === "terc" && mujTerc ? "Terč " + mujTerc + " – " : "Rozpis – ") + (T.title || "n01");
@@ -516,6 +578,7 @@ body.rezim-platno td { padding: .28em .4em; }
     el.innerHTML = rezim === "terc" ? vykresliTerc(M, jm) : vykresliRozpis(M, jm);
     el.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => d.open ? otevreno.add(d.dataset.klic) : otevreno.delete(d.dataset.klic)));
     if (sTabulkou) vykresliPoradi(M);
+    prizpusobPlatno();
   }
 
   async function obnov() {
