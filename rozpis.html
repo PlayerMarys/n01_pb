@@ -25,6 +25,7 @@
     &okno=0     -> zápas otevřít v samostatné záložce (jinak se n01 otevře přes celou obrazovku uvnitř rozpisu
                    a po skončení zápasu a „Odejít“ se samo zavře; tablet se musí jednou přihlásit do turnaje
                    přímo v tomto okně)
+    &vlocky=0   -> bez padajících vloček (jinak padají na plátně a tabletech; &vlocky=1 = i v běžném zobrazení)
     &mistr=2    -> kolik terčů má vyřazovací fáze 1 (Mistr); fáze 2 (Lucky Loser) dostane zbytek (výchozí 2 → Mistr 1–2, LL 3–6)
   Rozdělení na terče: zápasy aktuálního kola se v pořadí z n01 rozdají dokola na terče 1, 2, … N.
   Ve vyřazovací fázi hraje Mistr na terčích 1–2 a Lucky Loser na zbylých (když běží oba pavouci).
@@ -178,14 +179,18 @@ body.rezim-platno .kolo-nazev { font-size: .85em; }
 body.rezim-platno main.s-pavouky #pavouk-panel { order: 2; }
 body.rezim-platno main.s-pavouky #poradi-panel { order: 3; }
 body.rezim-platno #pavouk-panel { grid-column: auto; }
-/* hlavička přes celou šířku: logo vlevo a jen velký název turnaje uprostřed (bez podrobností a času) */
+/* hlavička přes celou šířku: logo vlevo i vpravo, uprostřed velký název turnaje a pod ním popis (bez času) */
+header .logo-vpravo { display: none; }
 body.rezim-platno header { padding: .3em 1em; }
 body.rezim-platno header > div:not(.info) { flex: 1; text-align: center; }
 body.rezim-platno header h1 { font-size: 2.6em; letter-spacing: .04em; }
-body.rezim-platno header #podnazev { display: none; }
-body.rezim-platno header img { height: 3.4em; }
-/* vpravo prázdné místo stejně široké jako logo, aby byl název přesně uprostřed */
-body.rezim-platno header .info { margin-left: 0; flex: 0 0 auto; width: 4.8em; visibility: hidden; overflow: hidden; height: 1px; }
+body.rezim-platno header #podnazev { font-size: 1em !important; }
+body.rezim-platno header img { height: 4em; }
+body.rezim-platno header .logo-vpravo { display: block; }
+/* čas aktualizace malý vpravo dole vedle pravého loga (nepřekáží vycentrovanému názvu) */
+body.rezim-platno header { position: relative; }
+body.rezim-platno header .info { position: absolute; right: 7.4em; bottom: .45em; margin: 0; font-size: .75em; opacity: .7; }
+body.rezim-platno header .info br { display: none; }
 body.rezim-platno section.panel { padding: .4em .8em .6em; }
 body.rezim-platno details { margin-top: .4em; }
 body.rezim-platno #volba-tercu, body.rezim-platno #odkaz, body.rezim-platno .legenda, body.rezim-platno td.otevrit { display: none; }
@@ -193,7 +198,7 @@ body.rezim-platno td { padding: .28em .4em; }
 @media print {
   body { background: #fff; color: #000; text-shadow: none; font-size: 11pt; }
   header, section.panel, #poradi-panel, #pavouk-panel { border-color: #000; background: none; }
-  header .info a, .legenda, #volba-tercu, td.otevrit { display: none; }
+  header .info a, .legenda, #volba-tercu, td.otevrit, #vlocky { display: none; }
   h2, th, summary, #poradi td.r, td.terc { color: #000; }
   td, th { border-color: #999; }
   tr.hraje td, tr.dalsi td { background: none; }
@@ -211,6 +216,7 @@ body.rezim-platno td { padding: .28em .4em; }
     <div id="podnazev" style="font-size:.8em;opacity:.85"></div>
   </div>
   <div class="info"><span id="volba-tercu">Terčů: <button data-t="4">4</button><button data-t="5">5</button><button data-t="6">6</button></span><br><span id="obnoveno">Načítám…</span><br><a id="odkaz" href="#" target="_blank" rel="noopener">otevřít na n01</a></div>
+  <img class="logo-vpravo" src="PB.png" alt="">
 </header>
 <main id="main">
   <section class="panel" id="rozpis"><div class="zprava">Načítám data z n01…</div></section>
@@ -312,6 +318,44 @@ body.rezim-platno td { padding: .28em .4em; }
     }
     b.style.fontSize = Math.floor(lo * 10) / 10 + "px";
   }
+  // plátno a tablety: padající sněhové vločky přes celou stránku (&vlocky=0 = vypnout, &vlocky=1 = zapnout i jinde).
+  // Leží pod oknem s n01 (to má z-index 1000), takže při zápisu skóre nepřekáží; klepnutí propouští.
+  if (q.get("vlocky") ? q.get("vlocky") !== "0" : ["platno", "tablet", "terc"].includes(rezim)) {
+    const cv = document.createElement("canvas");
+    cv.id = "vlocky";
+    cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50";
+    document.body.appendChild(cv);
+    const cx = cv.getContext("2d");
+    let W = 0, H = 0, dpr = 1;
+    const velikost = () => { dpr = devicePixelRatio || 1; W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
+    velikost(); addEventListener("resize", velikost);
+    const nova = (nahore) => {
+      const hvezda = Math.random() < .14;                        // část vloček jako ❄, zbytek jako sněhové tečky
+      return { x: Math.random() * W, y: nahore ? -20 * dpr : Math.random() * H, hvezda,
+        r: (hvezda ? 9 + Math.random() * 9 : 1 + Math.random() * 2.6) * dpr,
+        v: (.35 + Math.random() * .9) * dpr, faze: Math.random() * 6.28, kyv: .4 + Math.random() * .9,
+        a: hvezda ? .25 + Math.random() * .3 : .35 + Math.random() * .5, rot: Math.random() * 6.28 };
+    };
+    const vlocky = Array.from({ length: Math.round(Math.min(140, innerWidth / 14)) }, () => nova(false));
+    let t0 = performance.now();
+    (function krok(t) {
+      const dt = Math.min(3, (t - t0) / 16.7); t0 = t;
+      cx.clearRect(0, 0, W, H);
+      cx.fillStyle = "#fff";
+      for (const f of vlocky) {
+        f.y += f.v * dt; f.faze += .012 * dt; f.x += Math.sin(f.faze) * f.kyv * dpr * .5 * dt; f.rot += .004 * dt;
+        if (f.y > H + 20 * dpr) Object.assign(f, nova(true));
+        cx.globalAlpha = f.a;
+        if (f.hvezda) {
+          cx.save(); cx.translate(f.x, f.y); cx.rotate(f.rot);
+          cx.font = `${f.r * 2}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
+          cx.fillText("❄", 0, 0); cx.restore();
+        } else { cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+      }
+      requestAnimationFrame(krok);
+    })(t0);
+  }
+
   if (rezim === "platno") {
     addEventListener("resize", prizpusobPlatno);
     if (document.fonts) document.fonts.ready.then(prizpusobPlatno);
@@ -685,8 +729,9 @@ body.rezim-platno td { padding: .28em .4em; }
       s.league ? (M.swiss ? "švýcarský systém" + (s.swiss_rounds ? ", " + s.swiss_rounds + " kola" : "") : "liga") : "",
       s.league && s.startScore ? s.startScore : "",
       s.league && s.limit === 1 && s.limit_leg_count ? "do " + s.limit_leg_count + " legů" : "",
-      T.t_setting?.tournament || T.s2_setting?.tournament ? "vyřazovací fáze" : "",
-      stavy[T.status] || ""
+      // na plátně jen systém, kola, 501 a legy (bez fáze a stavu turnaje)
+      rezim !== "platno" && (T.t_setting?.tournament || T.s2_setting?.tournament) ? "vyřazovací fáze" : "",
+      rezim !== "platno" ? (stavy[T.status] || "") : ""
     ].filter(Boolean).join(" · ");
     const el = $("rozpis");
     el.innerHTML = rezim === "terc" ? vykresliTerc(M, jm) : vykresliRozpis(M, jm);
