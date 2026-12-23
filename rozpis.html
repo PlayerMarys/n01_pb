@@ -165,8 +165,11 @@ body.n01-otevreno { overflow: hidden; }
 body.rezim-platno { font-size: 20px; cursor: none; overflow: hidden; }
 body.rezim-platno main { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); padding: .6em 1em .6em; gap: 1em; align-items: start; }
 body.rezim-platno main.bez-tabulky { grid-template-columns: 1fr; }
-/* plátno ve vyřazovací fázi: vlevo rozpis, vpravo pavouci (místo pořadí ze švýcaru) */
+/* plátno ve vyřazovací fázi: vlevo rozpis, uprostřed pavouci, vpravo pořadí ze švýcaru */
 body.rezim-platno main.s-pavouky { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+body.rezim-platno main.s-pavouky.tri-sloupce { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .72fr); }
+body.rezim-platno main.s-pavouky #pavouk-panel { order: 2; }
+body.rezim-platno main.s-pavouky #poradi-panel { order: 3; }
 body.rezim-platno #pavouk-panel { grid-column: auto; }
 body.rezim-platno header { padding: .4em 1em; }
 body.rezim-platno section.panel { padding: .4em .8em .6em; }
@@ -638,11 +641,13 @@ body.rezim-platno td { padding: .28em .4em; }
     const ukaz = rezim !== "terc" && pv.length > 0;
     panel.hidden = !ukaz;
     if (rezim === "platno") {
+      // plátno: rozpis | pavouci | pořadí ze švýcaru (pořadí jen když už někdo hrál)
       const por = $("poradi-panel");
-      if (ukaz && por) por.style.display = "none";                  // na plátně pavouci místo pořadí
+      const sPoradim = !!por && por.style.display !== "none";
       $("main").classList.toggle("s-pavouky", ukaz);
+      $("main").classList.toggle("tri-sloupce", ukaz && sPoradim);
       if (ukaz) $("main").classList.remove("bez-tabulky");
-      else if (!por) $("main").classList.add("bez-tabulky");
+      else if (!sPoradim) $("main").classList.add("bez-tabulky");
     }
     panel.innerHTML = ukaz ? pv.map(p => pavoukHtml(p, jm)).join("") : "";
   }
