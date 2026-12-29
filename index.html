@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pivní baroni – rozcestník</title>
+<link rel="icon" href="PB.png">
+<!--
+  Rozcestník Pivních baronů: https://playermarys.github.io/n01_pb/
+  Nová dlaždice = zkopírovat řádek <a class="dlazdice" …> a změnit odkaz a popis.
+-->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap");
+:root {
+  --krida: #f4f4ef; --zluta: #f6e27f; --modra: #9fc9f2;
+  --plocha: rgba(18,18,18,.55); --linka: rgba(244,244,239,.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--krida); font-family: "Kalam", "Comic Sans MS", cursive; font-size: clamp(16px, 1.7vw, 22px);
+  background: #1d1d1d url("https://n01darts.com/n01/css/chalkboard-black-pattern-01.jpg") center / cover fixed;
+  text-shadow: 0 0 1px rgba(255,255,255,.35);
+}
+header { display: flex; align-items: center; justify-content: center; gap: 1em; padding: .6em 1em; border-bottom: 3px solid var(--linka); }
+header img { height: 4.2em; }
+h1 { margin: 0; font-weight: normal; font-size: 2em; line-height: 1.1; }
+main { max-width: 66em; margin: 0 auto; padding: .6em 1em 2em; }
+h2 { margin: .8em 0 .4em; font-weight: normal; font-size: 1.4em; line-height: 1.2; color: var(--zluta); }
+.mriz { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: .8em; }
+.dlazdice {
+  display: block; padding: .7em 1em; min-height: 5em; color: var(--krida); text-decoration: none;
+  background: var(--plocha); border: 2px solid var(--linka); border-radius: 12px;
+}
+.dlazdice b { display: block; font-weight: normal; font-size: 1.3em; line-height: 1.25; }
+.dlazdice span { font-size: .9em; opacity: .85; }
+.dlazdice:hover, .dlazdice:focus-visible { border-color: var(--zluta); outline: none; }
+.dlazdice:hover b, .dlazdice:focus-visible b { color: var(--zluta); }
+.dlazdice:active { background: rgba(246,226,127,.2); }
+.n01 { border-style: dashed; } .n01 b { color: var(--modra); }
+</style>
+</head>
+<body>
+<header><img src="PB.png" alt=""><h1>Pivní baroni</h1></header>
+<main>
+  <h2>Ligové utkání</h2>
+  <div class="mriz">
+    <a class="dlazdice" href="liga.html?rezim=platno"><b>Plátno</b><span>skóre a průběh zápasů na projektor</span></a>
+    <a class="dlazdice" href="liga.html?rezim=tablet"><b>Tablet u terče</b><span>co se hraje a počítání v n01</span></a>
+    <a class="dlazdice" href="liga.html?rezim=hoste"><b>Sestava hostů</b><span>tablet, který dostanou hosté</span></a>
+    <a class="dlazdice" href="liga.html?rezim=sestava"><b>Sestavy do n01</b><span>pro správce, na počítači</span></a>
+    <a class="dlazdice" href="liga.html"><b>Zápis a statistiky</b><span>výsledky, průměry, tisk</span></a>
+  </div>
+
+  <h2>Open turnaj</h2>
+  <div class="mriz">
+    <a class="dlazdice" href="rozpis.html?rezim=platno"><b>Plátno</b><span>zápasy, pořadí a pavouk na projektor</span></a>
+    <a class="dlazdice" href="rozpis.html?rezim=terc"><b>Tablet u terče</b><span>jen zápasy vybraného terče</span></a>
+    <a class="dlazdice" href="rozpis.html?rezim=tablet"><b>Tablet – všechny zápasy</b><span>celý rozpis s počítáním v n01</span></a>
+    <a class="dlazdice" href="rozpis.html"><b>Rozpis a pořadí</b><span>pro hráče do mobilu</span></a>
+  </div>
+
+  <h2>Správa a oficiální rozpis</h2>
+  <div class="mriz">
+    <a class="dlazdice n01" href="https://n01darts.com/n01/league/portal.php?lgid=lg_PCK3_8126"><b>Domácí zápasy ligy</b><span>všechna utkání v n01</span></a>
+    <a class="dlazdice n01" href="https://n01darts.com/n01/league/n01_v3/t_list.php"><b>Seznam mých akcí</b><span>nastavení turnajů a utkání, jen po přihlášení</span></a>
+    <a class="dlazdice n01" href="https://liga.czechdarts.org/rozpis/2a4b566b-2e10-4ec7-8ade-68e35d5577ea/?tym=cccaed3a-0ecf-4a6f-b76a-b2722761799a"><b>Rozpis ligy ČŠO</b><span>oficiální stránka soutěže</span></a>
+  </div>
+</main>
+</body>
+</html>
