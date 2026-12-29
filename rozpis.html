@@ -455,7 +455,8 @@ body.rezim-platno td { padding: .28em .4em; }
       const nazev = (T.t_title && T.t_title[idx]) || q.get("faze" + (idx + 1)) || NAZVY_FAZI[tt];
       const res = T[tt + "_result"] || [];
       const pocetKol = tab.length - 1;                                 // poslední řádek = vítěz
-      const prirazeno = tab[0].some(x => x);
+      // nasazený pavouk = aspoň 2 hráči (jeden zapomenutý hráč v pavouku nesmí schovat švýcara)
+      const prirazeno = tab[0].filter(x => x && x !== "empty").length >= 2;
       const p = { tt, nazev, set, pocetKol, prirazeno, kola: [], mrizka: [], sekce: [] };
       pavouky.push(p);
       if (!prirazeno) {
