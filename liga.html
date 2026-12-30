@@ -60,7 +60,7 @@ h2 { margin: .1em 0 .35em; font-weight: normal; color: var(--zluta); font-size: 
 .tabule .tym { display: flex; align-items: center; justify-content: center; gap: .5em; } .tabule .tym:last-child { flex-direction: row-reverse; }
 .logo-tymu { height: 2.7em; max-width: min(4.2em, 36%); object-fit: contain; flex: none; } .tabule .tym { min-width: 0; } .tabule .tym span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-aspect-ratio: 1/1) { .tabule .tym, .tabule .tym:last-child { flex-direction: column; gap: .1em; font-size: 1.25em; } .tabule .logo-tymu { height: 2.4em; max-width: 100%; } }
-.tabule .tym.vede { color: var(--zelena); }
+.tabule .tym.vitez span { font-weight: 700; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .15em; }
 .tabule .skore { font-size: 3.4em; line-height: 1; white-space: nowrap; }
 .tabule .legy { font-size: .9em; opacity: .8; }
 
@@ -197,7 +197,7 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
   body { background: #fff; color: #000; text-shadow: none; font-size: 9.5pt; }
   header, .panel, .karta { border-color: #000; background: none; }
   header .info, .karty, .legenda, select { display: none; }
-  h2, th, .vyhral, .tabule .tym.vede { color: #000; } .vyhral { font-weight: bold; }
+  h2, th, .vyhral { color: #000; } .vyhral { font-weight: bold; }
   td, th { border-color: #999; padding: .12em .4em; } main { display: block; padding: 0; }
   tr td { background: none !important; }
 }
@@ -406,7 +406,11 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
 
   // ---------- vykreslení ----------
   // dvojice se v tabulce píšou jen příjmením, ať se nelámou
-  const jmeno = (h, s, kratce) => h.jm[s].length ? h.jm[s].map(j => esc(kratce && h.jm[s].length > 1 ? j.replace(/^\S+\s+/, "") : j)).join(" + ") : `<span class="nezname">${h.poz ? "hráč " + h.poz[s] : "dvojice"}</span>`;
+  // příjmení; když má stejné příjmení víc hráčů, přidá se první písmeno jména (J. Větrovský)
+  const prijmeni = j => { const p = j.replace(/^\S+\s+/, "");
+    const stejne = data.some(u => u.hry.some(x => x.jm.flat().some(k => k !== j && k.replace(/^\S+\s+/, "") === p)));
+    return (stejne ? j[0] + ". " + p : p).replace(/ /g, "\u00a0"); };
+  const jmeno = (h, s, kratce) => h.jm[s].length ? h.jm[s].map(j => esc(kratce && h.jm[s].length > 1 ? prijmeni(j) : j)).join(" + ") : `<span class="nezname">${h.poz ? "hráč " + h.poz[s] : "dvojice"}</span>`;
   const tr1 = (h, s) => h.stav === "hotovo" ? (h.legy[s] > h.legy[1 - s] ? " vyhral" : " prohral") : "";
   const stavTxt = h => h.stav === "hotovo" ? h.legy.join(" : ") : h.stav === "hraje" ? h.legy.join(" : ") + " ●" : h.stav === "dalsi" ? (h.hned ? "nastupuje" : "připraví se") : "–";
   const prum = s => s && s.sipky ? (s.body / s.sipky * 3).toFixed(1).replace(".", ",") : "";
@@ -415,11 +419,13 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
   const LOGA = [
     ["PIVNÍ", "PB.png"],
     ["PLASKÁ ZVĚŘ", "pz.png"],
+    ["STEEL HUNTERS", "SH.webp"],
+    ["LEGENDARIO", "LP.webp"],
   ];
   const logoHtml = nazev => { const l = LOGA.find(x => nazev.toUpperCase().includes(x[0])); return l ? `<img class="logo-tymu" src="${l[1]}" alt="" onerror="this.remove()">` : ""; };
 
   function tabuleHtml(u) {
-    const t = s => `<div class="tym${u.skore[s] > u.skore[1 - s] ? " vede" : ""}">${logoHtml(u.tymy[s])}<span>${esc(u.tymy[s])}</span></div>`;
+    const t = s => `<div class="tym${u.konec && u.skore[s] > u.skore[1 - s] ? " vitez" : ""}">${logoHtml(u.tymy[s])}<span>${esc(u.tymy[s])}</span></div>`;
     return `<div class="panel tabule">${t(0)}<div><div class="skore">${u.skore.join(" : ")}</div><div class="legy">${u.konec ? "konec · " : ""}legy ${u.legy.join(":")}</div></div>${t(1)}</div>`;
   }
   // průběh legu: posledních pár kol (hod | zbývá · šipky · zbývá | hod), u kriketu značky na číslech
@@ -438,9 +444,11 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
     }
     return `<table class="prubeh"><thead><tr><th class="c">hod</th><th class="c">zbývá</th><th class="c cis">šipek</th><th class="c">zbývá</th><th class="c">hod</th></tr></thead><tbody>${radky.join("")}</tbody></table>`;
   }
+  // delší jméno se o kousek zmenší, aby zůstalo na jednom řádku
+  const velikost = (h, s) => { const n = h.jm[s].length === 1 ? h.jm[s][0].length : 0; return n > 13 ? ` style="font-size:${Math.max(1, 1.35 * 12.5 / n).toFixed(2)}em"` : ""; };
   function kartaHtml(h, u) {
     const hr = h.stav === "hraje";
-    const str = s => `<div class="str${hr && h.hazi === s ? " hazi" : ""}"><div class="jm${!hr && h.zac === s ? " zac" : ""}">${jmeno(h, s, true)}</div>` +
+    const str = s => `<div class="str${hr && h.hazi === s ? " hazi" : ""}"><div class="jm${!hr && h.zac === s ? " zac" : ""}"${velikost(h, s)}>${jmeno(h, s, true)}</div>` +
       (hr ? `<div class="zbyva">${h.zbyva?.[s] ?? (h.kriket ? 0 : h.start)}</div>${prum(h.stat?.[s]) && !h.kriket ? `<div class="pr">průměr ${prum(h.stat[s])}</div>` : ""}` : "") + "</div>";
     const duel = `<div class="duel">${str(0)}<div class="lg">${hr ? h.legy.join(" : ") : "×"}</div>${str(1)}</div>`;
     const kdoZac = !hr ? `<div class="pozn">začíná ${h.zac ? "host" : "domácí"}</div>` : "";
@@ -457,7 +465,7 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
   }
   function zapasyHtml(u) {
     return `<div class="panel zapasy vodoznak"><table><tbody>${u.hry.map(h =>
-      `<tr class="${h.stav}${h.i === 9 ? " pulka" : ""}"><td class="cislo">${h.i + 1}.</td><td class="typ">${h.poz ? h.poz.join(":") : h.typ}</td>` +
+      `<tr class="${h.stav}${h.i === 8 ? " pulka" : ""}"><td class="cislo">${h.i + 1}.</td><td class="typ">${h.poz ? h.poz.join(":") : h.typ}</td>` +
       `<td class="p${tr1(h, 0)}${h.zac === 0 ? " zac" : ""}">${jmeno(h, 0, true)}</td><td class="vysl">${stavTxt(h)}</td><td class="${tr1(h, 1)}${h.zac === 1 ? " zac" : ""}">${jmeno(h, 1, true)}</td></tr>`).join("")}</tbody></table>` +
       `<div class="legenda"><i>●</i> = začíná první leg</div></div>`;
   }
@@ -471,7 +479,7 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
       (nesedi ? `<div class="chyba">Pozor: n01 má v tabulce ${u.n01.join(":")}, ze zápasů vychází ${u.skore.join(":")}. Zkontroluj výsledky.</div>` : "") +
       `<table><thead><tr><th></th>${hl}<th class="p">Domácí</th><th class="c">Legy</th><th>Hosté</th>${hl}<th class="c">Body</th></tr></thead><tbody>${u.hry.map(h => {
         const hot = h.stav === "hotovo";
-        return `<tr class="${h.stav}${h.i === 9 ? " pulka" : ""}"><td class="cislo">${h.i + 1}.</td>${st(h, 0)}<td class="p${tr1(h, 0)}${h.zac === 0 ? " zac" : ""}">${jmeno(h, 0)}</td>` +
+        return `<tr class="${h.stav}${h.i === 8 ? " pulka" : ""}"><td class="cislo">${h.i + 1}.</td>${st(h, 0)}<td class="p${tr1(h, 0)}${h.zac === 0 ? " zac" : ""}">${jmeno(h, 0)}</td>` +
           `<td class="vysl">${stavTxt(h)}${h.rucne ? "*" : ""}</td><td class="${tr1(h, 1)}${h.zac === 1 ? " zac" : ""}">${jmeno(h, 1)}</td>${st(h, 1)}<td class="c">${hot ? (h.legy[0] > h.legy[1] ? "1:0" : "0:1") : ""}</td></tr>`;
       }).join("")}</tbody></table><div class="legenda"><i>●</i> = začíná první leg · * = výsledek zadaný nebo opravený ručně v n01</div></div>`;
   }
@@ -626,7 +634,7 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
   let otevrenoOd = 0, otevrenyHref = "", otevrenyZapas = "", nacteni = 0, casovace = [];
   const zruseniCasovacu = () => { casovace.forEach(clearTimeout); casovace = []; okno.classList.remove("hleda"); };
   // n01 umí adresou otevřít jen celé utkání. Na konkrétní zápas (řádek #tm_<schid>) se proto po načtení posune kotvou
-  // v adrese; motiv pivni-baroni.css pak ostatní zápasy schová. Než se to povede, je okno zakryté, aby nešlo na nic klepnout.
+  // v adrese; motiv motiv-liga.css pak ostatní zápasy schová. Než se to povede, je okno zakryté, aby nešlo na nic klepnout.
   function otevri(href, schid) {
     if (!vOkne) { window.open(href, "n01"); return; }
     zruseniCasovacu();

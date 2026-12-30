@@ -1,0 +1,93 @@
+/*
+ * Ligový motiv Pivních baronů pro n01darts.com
+ *
+ * Používat jen u ligových utkání. Openy a turnaje mají pivni-baroni.css.
+ * Vzhled tabule se bere z pivni-baroni.css, tady je jen to, co je navíc pro ligu:
+ * otevření jednoho zápasu z tabletu a loga soupeřů.
+ *
+ * Ve stejné složce musí ležet: pivni-baroni.css, PB.png, PB-krida.svg
+ * a křídová loga soupeřů (pz-krida.svg, ...).
+ */
+@import url("pivni-baroni.css");
+
+/* =====================================================================
+   Liga: otevření konkrétního zápasu z tabletu (stránka liga.html)
+   Když adresa míří na jeden zápas (#tm_...), ostatní se schovají.
+   ===================================================================== */
+#tm_match_table_add:has(> tr:target) > tr:not(:target) { display: none; }
+#tm_match_table_add > tr:target .lg_match_result_line { padding-top: 1.2em; padding-bottom: 1.2em; }
+#tm_match_table_add > tr:target .order_name { font-size: 1.3em; }
+
+/* =====================================================================
+   SOUPEŘI – loga obou týmů na tabuli
+   Motiv sám pozná, kdo hraje: n01 má v hlavičce počítadla číslo každého
+   hráče (#o_xxxx) a v okně utkání číslo týmu (tpid). Proto stačí jedna
+   adresa motivu pro všechna utkání, i když se hrají dvě naráz.
+   Logo stojí vždy na straně svého týmu. Neznámý soupeř = jen Pivní baroni.
+
+   Nový soupeř = zkopírovat blok „PLASKÁ ZVĚŘ“, vyměnit čísla hráčů,
+   číslo týmu a název souboru s křídovým logem.
+   ===================================================================== */
+
+/* --- PLASKÁ ZVĚŘ A --- */
+body:has(:is(#p1_order, #p2_order) > :is(#o_1skd, #o_o9ur, #o_llt8, #o_l4n7, #o_or3s, #o_34tk, #o_p48g)) :is(#article:has(#score_table), #cricket_table) {
+	background-image: url("PB-krida.svg"), url("pz-krida.svg"), var(--pb-tabule-obrazek);
+	background-repeat: no-repeat, no-repeat, repeat;
+	background-size: 39% 92%, 39% 92%, 100% auto;
+	background-position: 1% center, 98% center, 0 0;
+}
+/* hosté jsou v počítadle vlevo -> loga se prohodí */
+body:has(#p1_order > :is(#o_1skd, #o_o9ur, #o_llt8, #o_l4n7, #o_or3s, #o_34tk, #o_p48g)) :is(#article:has(#score_table), #cricket_table) {
+	background-position: 98% center, 1% center, 0 0;
+}
+/* kriket: volné místo po stranách je užší než u 501 */
+body:has(:is(#p1_order, #p2_order) > :is(#o_1skd, #o_o9ur, #o_llt8, #o_l4n7, #o_or3s, #o_34tk, #o_p48g)) #cricket_table {
+	background-size: max(22%, 48% - 27vh) 92%, max(22%, 48% - 27vh) 92%, 100% auto;
+}
+/* okno utkání se seznamem zápasů */
+#team_window:is([tpid="dc7X"], [vstpid="dc7X"]) #tm_match_container {
+	background: url("PB-krida.svg") 6% 60% / 40% 62% no-repeat, url("pz-krida.svg") 94% 60% / 40% 62% no-repeat;
+}
+#team_window[tpid="dc7X"] #tm_match_container { background-position: 94% 60%, 6% 60%; }
+
+/* --- STEEL HUNTERS --- */
+body:has(:is(#p1_order, #p2_order) > :is(#o_d33i, #o_7nor, #o_hii8, #o_k8i7, #o_1h75, #o_np09, #o_pk65, #o_zjkk)) :is(#article:has(#score_table), #cricket_table) {
+	background-image: url("PB-krida.svg"), url("sh-krida.svg"), var(--pb-tabule-obrazek);
+	background-repeat: no-repeat, no-repeat, repeat;
+	background-size: 39% 92%, 39% 92%, 100% auto;
+	background-position: 1% center, 98% center, 0 0;
+}
+/* hosté jsou v počítadle vlevo -> loga se prohodí */
+body:has(#p1_order > :is(#o_d33i, #o_7nor, #o_hii8, #o_k8i7, #o_1h75, #o_np09, #o_pk65, #o_zjkk)) :is(#article:has(#score_table), #cricket_table) {
+	background-position: 98% center, 1% center, 0 0;
+}
+/* kriket: volné místo po stranách je užší než u 501 */
+body:has(:is(#p1_order, #p2_order) > :is(#o_d33i, #o_7nor, #o_hii8, #o_k8i7, #o_1h75, #o_np09, #o_pk65, #o_zjkk)) #cricket_table {
+	background-size: max(22%, 48% - 27vh) 92%, max(22%, 48% - 27vh) 92%, 100% auto;
+}
+/* okno utkání se seznamem zápasů */
+#team_window:is([tpid="Pvx2"], [vstpid="Pvx2"]) #tm_match_container {
+	background: url("PB-krida.svg") 6% 60% / 40% 62% no-repeat, url("sh-krida.svg") 94% 60% / 40% 62% no-repeat;
+}
+#team_window[tpid="Pvx2"] #tm_match_container { background-position: 94% 60%, 6% 60%; }
+
+/* --- LEGENDARIO PLZEŇ --- */
+body:has(:is(#p1_order, #p2_order) > :is(#o_9fjt, #o_g4xd, #o_nocb, #o_cpyu, #o_ouzw)) :is(#article:has(#score_table), #cricket_table) {
+	background-image: url("PB-krida.svg"), url("lp-krida.svg"), var(--pb-tabule-obrazek);
+	background-repeat: no-repeat, no-repeat, repeat;
+	background-size: 39% 92%, 39% 92%, 100% auto;
+	background-position: 1% center, 98% center, 0 0;
+}
+/* hosté jsou v počítadle vlevo -> loga se prohodí */
+body:has(#p1_order > :is(#o_9fjt, #o_g4xd, #o_nocb, #o_cpyu, #o_ouzw)) :is(#article:has(#score_table), #cricket_table) {
+	background-position: 98% center, 1% center, 0 0;
+}
+/* kriket: volné místo po stranách je užší než u 501 */
+body:has(:is(#p1_order, #p2_order) > :is(#o_9fjt, #o_g4xd, #o_nocb, #o_cpyu, #o_ouzw)) #cricket_table {
+	background-size: max(22%, 48% - 27vh) 92%, max(22%, 48% - 27vh) 92%, 100% auto;
+}
+/* okno utkání se seznamem zápasů */
+#team_window:is([tpid="0HRA"], [vstpid="0HRA"]) #tm_match_container {
+	background: url("PB-krida.svg") 6% 60% / 40% 62% no-repeat, url("lp-krida.svg") 94% 60% / 40% 62% no-repeat;
+}
+#team_window[tpid="0HRA"] #tm_match_container { background-position: 94% 60%, 6% 60%; }
