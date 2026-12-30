@@ -89,13 +89,15 @@ td.vysl { width: 6.2em; text-align: center; white-space: nowrap; }
 .karta.dalsi { border-color: var(--zluta); background: rgba(246,226,127,.08); }
 .karta .stitek { display: flex; justify-content: space-between; gap: 1em; font-size: .9em; color: var(--zluta); }
 .karta.hraje .stitek { color: var(--modra); }
-.karta .rad { display: flex; align-items: baseline; gap: .6em; font-size: 1.35em; line-height: 1.3; }
-.karta .rad .jm { flex: 1; min-width: 0; }
-.karta .rad .zbyva { font-size: 1.15em; min-width: 2.2em; text-align: right; }
-.karta .rad .lg { color: var(--zluta); min-width: 1em; text-align: right; }
-.karta .rad .pr { font-size: .55em; opacity: .75; min-width: 3em; text-align: right; }
-.karta.hraje .rad .jm { position: relative; padding-left: .9em; }
-.karta .rad.hazi .jm::before { content: "▶"; color: var(--modra); position: absolute; left: 0; top: .35em; font-size: .6em; }
+.duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .4em; align-items: start; text-align: center; margin-top: .35em; }
+.duel .str { min-width: 0; border-radius: 10px; padding: .1em .3em .15em; border-bottom: 3px solid transparent; }
+.duel .jm { font-size: 1.35em; line-height: 1.2; }
+.duel .zbyva { font-size: 2.3em; line-height: 1.1; }
+.duel .pr { font-size: .8em; opacity: .75; line-height: 1.1; }
+.duel .lg { color: var(--zluta); font-size: 1.7em; line-height: 1.1; white-space: nowrap; padding-top: .75em; }
+.karta.dalsi .duel .lg { padding-top: 0; font-size: 1.3em; opacity: .7; }
+.duel .hazi { background: rgba(159,201,242,.16); border-bottom-color: var(--modra); }
+.duel .hazi .jm::before { content: "▶"; color: var(--modra); font-size: .6em; margin-right: .4em; vertical-align: .15em; }
 .karta .pozn { font-size: .85em; opacity: .85; }
 .velke-tlacitko { display: block; margin-top: .4em; font: inherit; font-size: 1.25em; width: 100%; padding: .45em 1em; border-radius: 12px; border: 0; color: #1d1d1d; background: var(--zluta); text-shadow: none; cursor: pointer; }
 .karta.hraje .velke-tlacitko { background: var(--modra); }
@@ -112,6 +114,8 @@ td.vysl { width: 6.2em; text-align: center; white-space: nowrap; }
 #n01-okno { position: fixed; inset: 0; z-index: 1000; background: #111; display: none; }
 #n01-okno.otevreno { display: block; }
 #n01-okno iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111; }
+#n01-cekej { position: absolute; inset: 0; z-index: 1; display: none; align-items: center; justify-content: center; font-size: 1.8em; background: #1d1d1d; }
+#n01-okno.hleda #n01-cekej { display: flex; }
 #n01-zavrit { position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 2; font: inherit; font-size: 15px; line-height: 1.2;
   color: #1d1d1d; background: rgba(246,226,127,.8); border: 0; border-radius: 0 10px 10px 0; padding: .7em .45em; cursor: pointer; writing-mode: vertical-rl; text-shadow: none; }
 body.n01-otevreno { overflow: hidden; }
@@ -207,7 +211,7 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
   <img class="logo-vpravo" src="PB.png" alt="">
 </header>
 <main id="main"><div class="panel zprava">Načítám data z n01…</div></main>
-<div id="n01-okno"><iframe title="n01" allow="fullscreen; screen-wake-lock"></iframe><button id="n01-zavrit" type="button">◀ zápasy</button></div>
+<div id="n01-okno"><iframe title="n01" allow="fullscreen; screen-wake-lock"></iframe><div id="n01-cekej"></div><button id="n01-zavrit" type="button">◀ zápasy</button></div>
 <script>
 (() => {
   const API = "https://api.n01darts.com/api/v1/";
@@ -436,11 +440,12 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
   }
   function kartaHtml(h, u) {
     const hr = h.stav === "hraje";
-    const rad = s => `<div class="rad${hr && h.hazi === s ? " hazi" : ""}"><span class="jm${!hr && h.zac === s ? " zac" : ""}">${jmeno(h, s)}</span>` +
-      (hr ? `<span class="pr">${h.kriket ? "" : prum(h.stat?.[s])}</span><span class="lg">${h.legy[s]}</span><span class="zbyva">${h.zbyva?.[s] ?? ""}</span>` : "") + "</div>";
+    const str = s => `<div class="str${hr && h.hazi === s ? " hazi" : ""}"><div class="jm${!hr && h.zac === s ? " zac" : ""}">${jmeno(h, s, true)}</div>` +
+      (hr ? `<div class="zbyva">${h.zbyva?.[s] ?? (h.kriket ? 0 : h.start)}</div>${prum(h.stat?.[s]) && !h.kriket ? `<div class="pr">průměr ${prum(h.stat[s])}</div>` : ""}` : "") + "</div>";
+    const duel = `<div class="duel">${str(0)}<div class="lg">${hr ? h.legy.join(" : ") : "×"}</div>${str(1)}</div>`;
     const kdoZac = !hr ? `<div class="pozn">začíná ${h.zac ? "host" : "domácí"}</div>` : "";
-    const tl = rezim === "tablet" ? `<button class="velke-tlacitko" type="button" data-href="${esc(u.href)}">${hr ? "Pokračovat v počítání" : "Počítat zápas " + (h.i + 1)} ▶</button>` : "";
-    return `<div class="karta ${h.stav}"><div class="stitek"><span>${hr ? "HRAJE SE" : h.hned ? "NASTUPUJE" : "PŘIPRAVÍ SE"}</span><span>${h.i + 1}. ${h.typ}${h.kriket ? "" : " " + h.start}</span></div>${rad(0)}${rad(1)}${hr && rezim === "platno" ? prubehHtml(h) : ""}${kdoZac}${tl}</div>`;
+    const tl = rezim === "tablet" ? `<button class="velke-tlacitko" type="button" data-href="${esc(u.href)}" data-schid="${esc(h.schid)}">${hr ? "Pokračovat v počítání" : "Počítat zápas " + (h.i + 1)} ▶</button>` : "";
+    return `<div class="karta ${h.stav}"><div class="stitek"><span>${hr ? "HRAJE SE" : h.hned ? "NASTUPUJE" : "PŘIPRAVÍ SE"}</span><span>${h.i + 1}. ${h.typ}${h.kriket ? "" : " " + h.start}</span></div>${duel}${hr && rezim === "platno" ? prubehHtml(h) : ""}${kdoZac}${tl}</div>`;
   }
   function kartyHtml(u) {
     const k = u.hry.filter(h => h.stav === "hraje").concat(u.hry.filter(h => h.stav === "dalsi"));
@@ -618,23 +623,48 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
 
   // ---------- n01 v okně ----------
   const okno = $("n01-okno"), ram = okno.querySelector("iframe");
-  let otevrenoOd = 0, otevrenyHref = "", nacteni = 0;
-  function otevri(href) {
+  let otevrenoOd = 0, otevrenyHref = "", otevrenyZapas = "", nacteni = 0, casovace = [];
+  const zruseniCasovacu = () => { casovace.forEach(clearTimeout); casovace = []; okno.classList.remove("hleda"); };
+  // n01 umí adresou otevřít jen celé utkání. Na konkrétní zápas (řádek #tm_<schid>) se proto po načtení posune kotvou
+  // v adrese; motiv pivni-baroni.css pak ostatní zápasy schová. Než se to povede, je okno zakryté, aby nešlo na nic klepnout.
+  function otevri(href, schid) {
     if (!vOkne) { window.open(href, "n01"); return; }
-    otevrenyHref = href; otevrenoOd = Date.now() / 1000 - 60; nacteni = 0;
+    zruseniCasovacu();
+    otevrenyHref = href; otevrenyZapas = schid || ""; otevrenoOd = Date.now() / 1000 - 60; nacteni = 0;
+    if (otevrenyZapas) {
+      const h = data.flatMap(u => u.hry).find((x, i, a) => x.schid === schid && data.find(u => u.href === href)?.hry.includes(x));
+      $("n01-cekej").textContent = `Otevírám ${h ? h.i + 1 + ". zápas" : "zápas"}…`; okno.classList.add("hleda");
+      casovace.push(setTimeout(() => okno.classList.remove("hleda"), 12000));        // pojistka, kdyby se n01 nenačetlo
+    }
     okno.classList.add("otevreno"); document.body.classList.add("n01-otevreno"); ram.src = href;
   }
-  function zavri() { okno.classList.remove("otevreno"); document.body.classList.remove("n01-otevreno"); otevrenyHref = ""; ram.src = "about:blank"; obnov(); }
+  function najdiZapas() {
+    zruseniCasovacu(); okno.classList.add("hleda");
+    const kotva = otevrenyHref + "#tm_" + otevrenyZapas;
+    [1200, 2200, 3200].forEach(t => casovace.push(setTimeout(() => { ram.src = kotva; }, t)));
+    casovace.push(setTimeout(() => okno.classList.remove("hleda"), 3500));
+  }
+  function zavri() { zruseniCasovacu(); okno.classList.remove("otevreno"); document.body.classList.remove("n01-otevreno"); otevrenyHref = otevrenyZapas = ""; ram.src = "about:blank"; obnov(); }
   $("n01-zavrit").addEventListener("click", zavri);
-  ram.addEventListener("load", async () => {
-    if (!otevrenyHref || ++nacteni < 2) return;
-    const href = otevrenyHref; await obnov();
-    const u = data.find(x => x.href === href);                           // zápas započatý v tomto okně je dohraný -> zpět na seznam
-    if (href === otevrenyHref && u && u.hry.some(h => h.stav === "hotovo" && h.zacatek >= otevrenoOd)) zavri();
+  // zápas započatý v tomto okně je dohraný -> zpět na seznam
+  async function zkontrolujKonec(jenPresne) {
+    const href = otevrenyHref, z = otevrenyZapas; if (!href) return;
+    await obnov();
+    const u = data.find(x => x.href === href);
+    if (href !== otevrenyHref || z !== otevrenyZapas || !u) return;
+    if (u.hry.some(h => h.stav === "hotovo" && (h.schid === z || !jenPresne && h.zacatek >= otevrenoOd))) zavri();
+  }
+  ram.addEventListener("load", () => {
+    if (!otevrenyHref) return;
+    nacteni++;
+    if (nacteni === 1) { if (otevrenyZapas) najdiZapas(); return; }
+    if (okno.classList.contains("hleda")) return;                            // jen posun na zápas, ne návrat z počítání
+    zkontrolujKonec(false);
+    [3000, 7000].forEach(t => casovace.push(setTimeout(() => zkontrolujKonec(true), t)));   // výsledek se někdy uloží se zpožděním
   });
   $("main").addEventListener("click", e => {
     const v = e.target.closest("[data-utkani]"); if (v) { mojeUtkani = +v.dataset.utkani; prekresli(); return; }
-    const b = e.target.closest("[data-href]"); if (b) otevri(b.dataset.href);
+    const b = e.target.closest("[data-href]"); if (b) otevri(b.dataset.href, b.dataset.schid);
   });
 
   // ---------- obnovování ----------

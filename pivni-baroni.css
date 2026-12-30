@@ -574,3 +574,11 @@ body:not(.score_body):not(.stats_body)::-webkit-scrollbar-thumb,
 #score_view_inset_body #current {
 	background-color: #c95a52;
 }
+
+/* =====================================================================
+   Liga: otevření konkrétního zápasu z tabletu (stránka liga.html)
+   Když adresa míří na jeden zápas (#tm_...), ostatní se schovají.
+   ===================================================================== */
+#tm_match_table_add:has(> tr:target) > tr:not(:target) { display: none; }
+#tm_match_table_add > tr:target .lg_match_result_line { padding-top: 1.2em; padding-bottom: 1.2em; }
+#tm_match_table_add > tr:target .order_name { font-size: 1.3em; }
