@@ -17,6 +17,9 @@
  * z n01darts.com (z vestavěného motivu Blackboard).
  */
 
+/* Kalam = křídové písmo s plnou češtinou (erasdust z n01 nemá č, ř, ě a na tabletech se jména rozpadala) */
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap");
+
 @font-face {
 	font-family: "PB Krida";
 	src: url("https://n01darts.com/n01/css/erasdust.ttf") format("truetype");
@@ -39,7 +42,8 @@
 	--pb-krida-modra:    #9fc9f2;  /* vlaječka – odkazy */
 	--pb-krida-zelena:   #c3e39a;  /* knír – výhry */
 
-	--pb-pismo-krida:    "PB Krida", "Segoe Print", "Comic Sans MS", cursive;
+	--pb-pismo-krida:    "PB Krida", "Kalam", "Comic Sans MS", cursive;  /* jen čísla a nápisy bez háčků */
+	--pb-pismo-text:     "Kalam", "Comic Sans MS", cursive;              /* jména a české texty */
 
 	/* Jemná záře křídy */
 	--pb-zare: 0 0 0.35vmin rgba(255, 255, 255, 0.35);
@@ -133,7 +137,7 @@ body:not(:has(#score_table)) {
 	box-shadow: 0 0 1.0vmin rgba(0, 0, 0, 1) !important;
 }
 #header_title {
-	font-family: var(--pb-pismo-krida);
+	font-family: var(--pb-pismo-text);
 	text-shadow: var(--pb-zare);
 }
 /* Malé logo vedle názvu ligy */
@@ -150,7 +154,7 @@ body:not(:has(#score_table)) {
 	background-color: transparent;
 	color: var(--pb-krida);
 	border-color: var(--pb-krida-cara) !important;
-	font-family: var(--pb-pismo-krida);
+	font-family: var(--pb-pismo-text);
 }
 #header .button:hover {
 	background-color: rgba(255, 255, 255, 0.12);
@@ -206,7 +210,7 @@ option {
 .tablesorter-default tfoot td {
 	background-color: rgba(0, 0, 0, 0.35);
 	color: var(--pb-krida-zluta);
-	font-family: var(--pb-pismo-krida);
+	font-family: var(--pb-pismo-text);
 	font-weight: normal;
 	text-shadow: var(--pb-zare);
 	border-bottom: var(--pb-krida-cara) 3px solid;
@@ -238,7 +242,7 @@ option {
 .top_title,
 .rr_g_title,
 .tab {
-	font-family: var(--pb-pismo-krida);
+	font-family: var(--pb-pismo-text);
 	text-shadow: var(--pb-zare);
 }
 .top_title {
@@ -247,14 +251,14 @@ option {
 .rr_table thead th {
 	background-color: rgba(0, 0, 0, 0.35);
 	color: var(--pb-krida-zluta);
-	font-family: var(--pb-pismo-krida);
+	font-family: var(--pb-pismo-text);
 	font-weight: normal;
 	text-shadow: var(--pb-zare);
 	border-bottom: 3px solid var(--pb-krida-cara);
 }
 .rr_table .entry_name,
 .rr_table .rr_stats {
-	font-family: var(--pb-pismo-krida);
+	font-family: var(--pb-pismo-text);
 	font-size: 1.1em;
 }
 
@@ -303,7 +307,7 @@ body:not(.score_body):not(.stats_body)::-webkit-scrollbar-thumb,
 }
 
 #p1_name, #p2_name {
-	font-family: var(--pb-pismo-krida);
+	font-family: var(--pb-pismo-text);
 	text-shadow: var(--pb-zare);
 }
 #legs {

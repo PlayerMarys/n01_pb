@@ -43,7 +43,7 @@ body {
 a { color: var(--modra); }
 header { display: flex; align-items: center; gap: 1em; padding: .5em 1.2em; border-bottom: 3px solid var(--linka); position: relative; }
 header img { height: 3.2em; }
-header h1 { margin: 0; font-weight: normal; font-size: 1.6em; line-height: 1.1; }
+header h1 { margin: 0; text-transform: uppercase; font-weight: normal; font-size: 1.6em; line-height: 1.1; }
 #podnazev { font-size: .85em; opacity: .85; }
 header .info { margin-left: auto; text-align: right; font-size: .8em; opacity: .85; }
 header .logo-vpravo { display: none; }
@@ -97,7 +97,7 @@ td.vysl { width: 6.2em; text-align: center; white-space: nowrap; }
 .duel .lg { color: var(--zluta); font-size: 1.7em; line-height: 1.1; white-space: nowrap; padding-top: .75em; }
 .karta.dalsi .duel .lg { padding-top: 0; font-size: 1.3em; opacity: .7; }
 .duel .hazi { background: rgba(159,201,242,.16); border-bottom-color: var(--modra); }
-.duel .hazi .jm::before { content: "▶"; color: var(--modra); font-size: .6em; margin-right: .4em; vertical-align: .15em; }
+.duel .hazi .jm::before { content: "▶\FE0E"; color: var(--modra); font-size: .6em; margin-right: .4em; vertical-align: .15em; }
 .karta .pozn { font-size: .85em; opacity: .85; }
 .velke-tlacitko { display: block; margin-top: .4em; font: inherit; font-size: 1.25em; width: 100%; padding: .45em 1em; border-radius: 12px; border: 0; color: #1d1d1d; background: var(--zluta); text-shadow: none; cursor: pointer; }
 .karta.hraje .velke-tlacitko { background: var(--modra); }
@@ -211,7 +211,7 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
   <img class="logo-vpravo" src="PB.png" alt="">
 </header>
 <main id="main"><div class="panel zprava">Načítám data z n01…</div></main>
-<div id="n01-okno"><iframe title="n01" allow="fullscreen; screen-wake-lock"></iframe><div id="n01-cekej"></div><button id="n01-zavrit" type="button">◀ zápasy</button></div>
+<div id="n01-okno"><iframe title="n01" allow="fullscreen; screen-wake-lock"></iframe><div id="n01-cekej"></div><button id="n01-zavrit" type="button">◀&#xFE0E; zápasy</button></div>
 <script>
 (() => {
   const API = "https://api.n01darts.com/api/v1/";
@@ -452,7 +452,7 @@ body.rezim-platno .legenda, body.rezim-platno .jen-zapis, body.rezim-platno .vel
       (hr ? `<div class="zbyva">${h.zbyva?.[s] ?? (h.kriket ? 0 : h.start)}</div>${prum(h.stat?.[s]) && !h.kriket ? `<div class="pr">průměr ${prum(h.stat[s])}</div>` : ""}` : "") + "</div>";
     const duel = `<div class="duel">${str(0)}<div class="lg">${hr ? h.legy.join(" : ") : "×"}</div>${str(1)}</div>`;
     const kdoZac = !hr ? `<div class="pozn">začíná ${h.zac ? "host" : "domácí"}</div>` : "";
-    const tl = rezim === "tablet" ? `<button class="velke-tlacitko" type="button" data-href="${esc(u.href)}" data-schid="${esc(h.schid)}">${hr ? "Pokračovat v počítání" : "Počítat zápas " + (h.i + 1)} ▶</button>` : "";
+    const tl = rezim === "tablet" ? `<button class="velke-tlacitko" type="button" data-href="${esc(u.href)}" data-schid="${esc(h.schid)}">${hr ? "Pokračovat v počítání" : "Počítat zápas " + (h.i + 1)} ▶&#xFE0E;</button>` : "";
     return `<div class="karta ${h.stav}"><div class="stitek"><span>${hr ? "HRAJE SE" : h.hned ? "NASTUPUJE" : "PŘIPRAVÍ SE"}</span><span>${h.i + 1}. ${h.typ}${h.kriket ? "" : " " + h.start}</span></div>${duel}${hr && rezim === "platno" ? prubehHtml(h) : ""}${kdoZac}${tl}</div>`;
   }
   function kartyHtml(u) {

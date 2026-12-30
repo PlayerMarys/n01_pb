@@ -19,6 +19,22 @@
 #tm_match_table_add > tr:target .order_name { font-size: 1.3em; }
 
 /* =====================================================================
+   Písmo: jména hráčů pod názvem týmu a okno utkání se seznamem zápasů
+   ===================================================================== */
+#title, .order, .order_item, .score_table th, #menu_table td,
+#team_window, #team_window table, #team_window input,
+#league_window, #league_window table {
+	font-family: var(--pb-pismo-text);
+}
+
+/* názvy týmů v počítadle: zalomit jen mezi slovy (ne „B(A)RO-NI“) a vejít se na řádek */
+.player_name, #p1_name, #p2_name { word-break: normal; overflow-wrap: normal; }
+#p1_name .name_text, #p2_name .name_text { font-size: 0.86em; }
+#header_table #legs { font-size: 4.6vmin !important; }
+/* vystřídaný hráč: n01 ho píše tmavě červeně, na modrém řádku nebyl čitelný */
+#team_window .order_name .modify { color: var(--pb-krida-zluta); }
+
+/* =====================================================================
    SOUPEŘI – loga obou týmů na tabuli
    Motiv sám pozná, kdo hraje: n01 má v hlavičce počítadla číslo každého
    hráče (#o_xxxx) a v okně utkání číslo týmu (tpid). Proto stačí jedna

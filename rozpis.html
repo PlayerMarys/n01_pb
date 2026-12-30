@@ -49,7 +49,7 @@ body {
 }
 header { display: flex; align-items: center; gap: 1em; padding: .6em 1.2em; border-bottom: 3px solid var(--linka); }
 header img { height: 3.2em; }
-header h1 { margin: 0; font-weight: normal; font-size: 1.7em; line-height: 1.1; }
+header h1 { margin: 0; text-transform: uppercase; font-weight: normal; font-size: 1.7em; line-height: 1.1; }
 header .info { margin-left: auto; text-align: right; font-size: .8em; opacity: .85; }
 header a { color: var(--modra); }
 main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.2em; padding: 1em 1.2em 2em; }
@@ -223,7 +223,7 @@ body.rezim-platno td { padding: .28em .4em; }
   <section class="panel" id="poradi-panel"><h2>Průběžné pořadí</h2><div id="poradi"></div></section>
   <section class="panel" id="pavouk-panel" hidden></section>
 </main>
-<div id="n01-okno"><iframe title="n01" allow="fullscreen; screen-wake-lock"></iframe><button id="n01-zavrit" type="button">◀ terč</button></div>
+<div id="n01-okno"><iframe title="n01" allow="fullscreen; screen-wake-lock"></iframe><button id="n01-zavrit" type="button">◀&#xFE0E; terč</button></div>
 <script>
 (() => {
   const API = "https://api.n01darts.com/api/v1/";
@@ -573,7 +573,7 @@ body.rezim-platno td { padding: .28em .4em; }
     return `<tr class="${z.stav}${lze ? " klik" : ""}"${lze ? ` data-href="${esc(z.href)}"` : ""}><td class="cislo">${cislo ?? z.n}.</td>` +
       `<td class="hrac ${tA}">${esc(jm(z.a))}</td><td class="vs">×</td><td class="hrac ${tB}">${esc(jm(z.b))}</td>` +
       `<td class="terc">${terc}</td><td class="vysl">${esc(textStavu(z))}</td>` +
-      `<td class="otevrit">${lze ? `<a href="${esc(z.href)}" target="n01" title="Otevřít zápas v n01">▶</a>` : ""}</td></tr>`;
+      `<td class="otevrit">${lze ? `<a href="${esc(z.href)}" target="n01" title="Otevřít zápas v n01">▶&#xFE0E;</a>` : ""}</td></tr>`;
   }
 
   function sekceHtml(sek, jm, rozbalene) {
@@ -630,7 +630,7 @@ body.rezim-platno td { padding: .28em .4em; }
       (trida === "hraje" ? `<div class="skore">${(z.lv[z.a] ?? 0)} : ${(z.lv[z.b] ?? 0)}</div>` : "") +
       (sOdkazy && z.href ? `<a class="velke-tlacitko" href="${esc(z.href)}" target="n01">${tlacitko}</a>` : "") + "</div>";
     if (hraje) html += karta(hraje, "hraje", "● Hraje se", "Otevřít zápas");
-    if (dalsi) html += karta(dalsi, "dalsi", "Na řadě", "▶ Spustit zápas");
+    if (dalsi) html += karta(dalsi, "dalsi", "Na řadě", "▶&#xFE0E; Spustit zápas");
     if (!hraje && !dalsi) {
       let proc = "Na tomto terči teď nikdo nehraje.";
       if (M.T.status === 40) proc = "Turnaj je ukončený. Díky za hru! 🍺";
